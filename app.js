@@ -36,13 +36,14 @@ function loadData() {
 function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
 function accountName(id) { return data.accounts.find(a => a.id === id)?.name || 'Cuenta eliminada'; }
 function accountBalance(id) {
+  const initialBalance = Number(data.accounts.find(a => a.id === id)?.initialBalance) || 0;
   return data.movements.reduce((sum, m) => {
     if (m.type === 'income' && m.account === id) return sum + m.amount;
     if (m.type === 'expense' && m.account === id) return sum - m.amount;
     if (m.type === 'transfer' && m.fromAccount === id) return sum - m.amount;
     if (m.type === 'transfer' && m.toAccount === id) return sum + m.amount;
     return sum;
-  }, 0);
+  }, initialBalance);
 }
 function isInAccount(m, id) { return m.account === id || m.fromAccount === id || m.toAccount === id; }
 function formatDate(date) { return new Date(`${date}T12:00:00`).toLocaleDateString('es-CL', { day: '2-digit', month: 'short' }).replace('.', ''); }
@@ -104,6 +105,7 @@ function renderMovements() {
 }
 function renderSettings() {
   $('settingsAccounts').innerHTML=data.accounts.map(a=>`<span class="tag">${escapeHtml(a.name)}${data.accounts.length>1?`<button data-delete-account="${a.id}" aria-label="Eliminar ${escapeHtml(a.name)}">×</button>`:''}</span>`).join('');
+  $('initialBalanceList').innerHTML=data.accounts.map(a=>`<label class="initial-balance-row"><span>${escapeHtml(a.name)}</span><div><b>$</b><input type="text" inputmode="numeric" data-initial-account="${escapeHtml(a.id)}" value="${new Intl.NumberFormat('es-CL').format(Number(a.initialBalance)||0)}" aria-label="Saldo inicial de ${escapeHtml(a.name)}"></div></label>`).join('');
   $('settingsCategories').innerHTML=data.categories.map(c=>`<span class="tag">${escapeHtml(c)}${data.categories.length>1?`<button data-delete-category="${escapeHtml(c)}" aria-label="Eliminar ${escapeHtml(c)}">×</button>`:''}</span>`).join('');
 }
 function setMovementType(type) {
@@ -130,7 +132,7 @@ function submitMovement(e){
 }
 function editMovement(id){const m=data.movements.find(x=>x.id===id);if(!m)return;openMovement(m);const existing=document.querySelector('#movementForm .delete-edit');if(existing)existing.remove();const btn=document.createElement('button');btn.type='button';btn.className='danger-button full delete-edit';btn.style.marginTop='8px';btn.textContent='Eliminar movimiento';btn.onclick=()=>confirmAction('¿Eliminar movimiento?','Esta acción no se puede deshacer.',()=>{data.movements=data.movements.filter(x=>x.id!==id);saveData();$('movementDialog').close();render();toast('Movimiento eliminado');});$('movementForm').appendChild(btn);}
 function confirmAction(title,text,action){$('confirmTitle').textContent=title;$('confirmText').textContent=text;pendingConfirm=action;$('confirmDialog').showModal();}
-function addAccount(name){const id=`cuenta-${Date.now()}`;const colors=[['#6b7280','#eceef0'],['#956b78','#f2e8eb'],['#487c83','#e3eff0'],['#8a754b','#f3eee1']][data.accounts.length%4];data.accounts.push({id,name,icon:'●',color:colors[0],bg:colors[1]});saveData();render();}
+function addAccount(name){const id=`cuenta-${Date.now()}`;const colors=[['#6b7280','#eceef0'],['#956b78','#f2e8eb'],['#487c83','#e3eff0'],['#8a754b','#f3eee1']][data.accounts.length%4];data.accounts.push({id,name,icon:'●',color:colors[0],bg:colors[1],initialBalance:0});saveData();render();}
 function removeAccount(id){if(data.movements.some(m=>isInAccount(m,id))){toast('No se puede eliminar: tiene movimientos');return;}data.accounts=data.accounts.filter(a=>a.id!==id);saveData();render();}
 function removeCategory(cat){if(data.movements.some(m=>m.category===cat)){toast('No se puede eliminar: está en uso');return;}data.categories=data.categories.filter(c=>c!==cat);saveData();render();}
 function exportCSV(){
@@ -157,6 +159,8 @@ function init(){
   $('accountForm').onsubmit=e=>{e.preventDefault();const name=$('newAccount').value.trim();if(name&&!data.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){addAccount(name);$('newAccount').value='';}};
   $('categoryForm').onsubmit=e=>{e.preventDefault();const name=$('newCategory').value.trim();if(name&&!data.categories.some(c=>c.toLowerCase()===name.toLowerCase())){data.categories.push(name);saveData();render();$('newCategory').value='';}};
   $('settingsAccounts').onclick=e=>{const id=e.target.dataset.deleteAccount;if(id)confirmAction('¿Eliminar cuenta?','Solo puede eliminarse si no tiene movimientos.',()=>removeAccount(id));};
+  $('initialBalanceList').oninput=e=>{if(e.target.dataset.initialAccount){const n=parseAmount(e.target.value);e.target.value=n?new Intl.NumberFormat('es-CL').format(n):'';}};
+  $('initialBalanceList').onchange=e=>{const id=e.target.dataset.initialAccount;if(!id)return;const account=data.accounts.find(a=>a.id===id);if(account){account.initialBalance=parseAmount(e.target.value)||0;saveData();renderSummary();renderAccounts();toast('Saldo inicial actualizado');}};
   $('settingsCategories').onclick=e=>{const cat=e.target.dataset.deleteCategory;if(cat)confirmAction('¿Eliminar categoría?','Solo puede eliminarse si no está en uso.',()=>removeCategory(cat));};
   $('confirmCancel').onclick=()=>{$('confirmDialog').close();pendingConfirm=null;};$('confirmAccept').onclick=()=>{const action=pendingConfirm;$('confirmDialog').close();pendingConfirm=null;action?.();};
   $('backupBtn').onclick=backup;$('restoreInput').onchange=e=>e.target.files[0]&&restore(e.target.files[0]);$('deleteAllBtn').onclick=()=>confirmAction('¿Borrar todos los movimientos?','Las cuentas y categorías se conservarán. Guarda una copia antes si la necesitas.',()=>{data.movements=[];saveData();render();$('settingsDialog').close();toast('Movimientos eliminados');});

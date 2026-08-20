@@ -8,6 +8,7 @@
   <title>Mi Balance</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="balances.css">
 </head>
 <body>
   <div class="app-shell">
@@ -107,7 +108,7 @@
 
   <dialog id="settingsDialog" class="modal settings-modal">
     <div class="modal-header"><div><p class="eyebrow">PERSONALIZAR</p><h2>Cuentas y categorías</h2></div><button type="button" class="close-button" data-close="settingsDialog" aria-label="Cerrar">×</button></div>
-    <section><h3>Cuentas</h3><div id="settingsAccounts" class="tag-list"></div><form id="accountForm" class="inline-form"><input id="newAccount" maxlength="30" placeholder="Nueva cuenta" required><button class="small-button">Agregar</button></form></section>
+    <section><h3>Cuentas</h3><div id="settingsAccounts" class="tag-list"></div><form id="accountForm" class="inline-form"><input id="newAccount" maxlength="30" placeholder="Nueva cuenta" required><button class="small-button">Agregar</button></form><h3 class="subheading">Saldos iniciales</h3><p class="settings-help">Escribe cuánto dinero tienes actualmente en cada cuenta. No se contará como ingreso del mes.</p><div id="initialBalanceList" class="initial-balance-list"></div></section>
     <section><h3>Categorías de gastos</h3><div id="settingsCategories" class="tag-list"></div><form id="categoryForm" class="inline-form"><input id="newCategory" maxlength="30" placeholder="Nueva categoría" required><button class="small-button">Agregar</button></form></section>
     <section class="data-actions"><h3>Datos</h3><button id="backupBtn" class="secondary-button full" type="button">Guardar copia de seguridad</button><label class="secondary-button full file-button">Restaurar copia<input id="restoreInput" type="file" accept="application/json"></label><button id="deleteAllBtn" class="danger-button full" type="button">Borrar todos los movimientos</button></section>
   </dialog>

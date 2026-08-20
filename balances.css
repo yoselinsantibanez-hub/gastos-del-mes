@@ -1,0 +1,56 @@
+.settings-modal .subheading {
+  margin-top: 20px;
+}
+
+.settings-help {
+  color: var(--muted);
+  font-size: .7rem;
+  line-height: 1.45;
+  margin: -4px 0 10px;
+}
+
+.initial-balance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.initial-balance-row {
+  align-items: center;
+  background: #f5f3ec;
+  border-radius: 12px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  padding: 9px 10px;
+}
+
+.initial-balance-row > span {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.initial-balance-row > div {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: flex;
+  padding-left: 9px;
+}
+
+.initial-balance-row b {
+  color: var(--green);
+}
+
+.initial-balance-row input {
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  outline: none;
+  padding: 7px;
+  text-align: right;
+  width: 100%;
+}
