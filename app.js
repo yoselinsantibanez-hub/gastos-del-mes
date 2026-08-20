@@ -164,6 +164,6 @@ function init(){
   $('settingsCategories').onclick=e=>{const cat=e.target.dataset.deleteCategory;if(cat)confirmAction('¿Eliminar categoría?','Solo puede eliminarse si no está en uso.',()=>removeCategory(cat));};
   $('confirmCancel').onclick=()=>{$('confirmDialog').close();pendingConfirm=null;};$('confirmAccept').onclick=()=>{const action=pendingConfirm;$('confirmDialog').close();pendingConfirm=null;action?.();};
   $('backupBtn').onclick=backup;$('restoreInput').onchange=e=>e.target.files[0]&&restore(e.target.files[0]);$('deleteAllBtn').onclick=()=>confirmAction('¿Borrar todos los movimientos?','Las cuentas y categorías se conservarán. Guarda una copia antes si la necesitas.',()=>{data.movements=[];saveData();render();$('settingsDialog').close();toast('Movimientos eliminados');});
-  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=4').catch(()=>{});
 }
 init();
